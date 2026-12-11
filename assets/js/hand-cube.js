@@ -1385,6 +1385,22 @@ async function mountHandCube(canvas, hint) {
       skills.style.width = `${Math.round(end - right)}px`;
       skills.hidden = right - left < 160;
     }
+    // end the profile picture where the last nav icon ends, so it lines up with the header
+    const header = document.querySelector(".post-header");
+    const items = [...document.querySelectorAll("#navbar .navbar-nav > li")].filter((li) => li.offsetParent);
+    const last = items[items.length - 1];
+    if (header && last && right - left >= 160) {
+      const marks = [...last.querySelectorAll("i, svg, img")].filter((e) => e.getBoundingClientRect().width > 0);
+      let edge = Math.max(...marks.map((e) => e.getBoundingClientRect().right));
+      if (!marks.length) {
+        const a = last.querySelector("a, button") || last;
+        edge = a.getBoundingClientRect().right - (parseFloat(getComputedStyle(a).paddingRight) || 0);
+      }
+      const inset = header.getBoundingClientRect().right - edge;
+      document.body.style.setProperty("--hero-right-inset", `${Math.max(0, Math.round(inset * 10) / 10)}px`);
+    } else {
+      document.body.style.removeProperty("--hero-right-inset");
+    }
     if (right - left < 160) {
       left = inner.left;
       right = inner.right;
