@@ -1376,31 +1376,9 @@ async function mountHandCube(canvas, hint) {
     if (linkBox && linkBox.width > 0 && link.offsetParent) {
       right = linkBox.left + (parseFloat(getComputedStyle(link).paddingLeft) || 0);
     }
-    // the skill tags take the space under the links, from the first to the end of the last
+    // the skill tags sit under the links (placed by CSS); hide them when there is no room
     const skills = document.getElementById("hero-skills");
-    if (skills) {
-      const links = document.querySelector("#navbar .navbar-nav");
-      const end = links && links.offsetParent ? Math.min(inner.right, links.getBoundingClientRect().right) : inner.right;
-      skills.style.right = `${Math.round(inner.right - end)}px`;
-      skills.style.width = `${Math.round(end - right)}px`;
-      skills.hidden = right - left < 160;
-    }
-    // end the profile picture where the last nav icon ends, so it lines up with the header
-    const header = document.querySelector(".post-header");
-    const items = [...document.querySelectorAll("#navbar .navbar-nav > li")].filter((li) => li.offsetParent);
-    const last = items[items.length - 1];
-    if (header && last && right - left >= 160) {
-      const marks = [...last.querySelectorAll("i, svg, img")].filter((e) => e.getBoundingClientRect().width > 0);
-      let edge = Math.max(...marks.map((e) => e.getBoundingClientRect().right));
-      if (!marks.length) {
-        const a = last.querySelector("a, button") || last;
-        edge = a.getBoundingClientRect().right - (parseFloat(getComputedStyle(a).paddingRight) || 0);
-      }
-      const inset = header.getBoundingClientRect().right - edge;
-      document.body.style.setProperty("--hero-right-inset", `${Math.max(0, Math.round(inset * 10) / 10)}px`);
-    } else {
-      document.body.style.removeProperty("--hero-right-inset");
-    }
+    if (skills) skills.hidden = right - left < 160;
     if (right - left < 160) {
       left = inner.left;
       right = inner.right;
@@ -1944,5 +1922,7 @@ const heroCanvas = document.getElementById("hand-cube-canvas");
 if (heroCanvas) {
   mountHandCube(heroCanvas, document.getElementById("hand-cube-hint"))
     .then(() => heroCanvas.classList.add("is-ready"))
-    .catch((err) => console.warn("hand-cube: could not start", err));
+    .catch((err) => console.warn("hand-cube: could not start", err))
+    // lets the page reveal (in head.liquid) stop waiting for the drawing, ready or not
+    .finally(() => document.dispatchEvent(new Event("hand-cube:settled")));
 }

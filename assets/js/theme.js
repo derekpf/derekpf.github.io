@@ -21,11 +21,17 @@ let setThemeSetting = (themeSetting) => {
   applyTheme();
 };
 
+// Set once the theme has been applied on page load; only later changes animate the colours.
+let themeApplied = false;
+
 // Apply the computed dark or light theme to the website.
 let applyTheme = () => {
   let theme = determineComputedTheme();
 
-  transTheme();
+  // On page load there is no previous colour to animate from, and the `transition` class it
+  // adds would override the page fade-in (see head.liquid) for its duration.
+  if (themeApplied) transTheme();
+  themeApplied = true;
   setHighlight(theme);
   setGiscusTheme(theme);
   setSearchTheme(theme);

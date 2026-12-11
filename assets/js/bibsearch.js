@@ -1,5 +1,9 @@
 import { highlightSearchTerm } from "./highlight-search-term.js";
 
+// Entries the search filters: publications, and CV experience entries grouped the same way
+// (a year heading `h2.bibliography` followed by the year's list).
+const ENTRIES = ".bibliography > li, .experience-list > li";
+
 document.addEventListener("DOMContentLoaded", function () {
   // actual bibsearch logic
   const filterItems = (searchTerm) => {
@@ -7,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // highlight-search-term
     if (CSS.highlights) {
-      const nonMatchingElements = highlightSearchTerm({ search: searchTerm, selector: ".bibliography > li" });
+      const nonMatchingElements = highlightSearchTerm({ search: searchTerm, selector: ENTRIES });
       if (nonMatchingElements == null) {
         return;
       }
@@ -16,7 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     } else {
       // Simply add unloaded class to all non-matching items if Browser does not support CSS highlights
-      document.querySelectorAll(".bibliography > li").forEach((element, index) => {
+      document.querySelectorAll(ENTRIES).forEach((element, index) => {
         const text = element.innerText.toLowerCase();
         if (text.indexOf(searchTerm) == -1) {
           element.classList.add("unloaded");
@@ -29,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
       let hideFirstGroupingElement = true;
       // iterate until next group element (h2), which is already selected by the querySelectorAll(-).forEach(-)
       while (iterator && iterator.tagName !== "H2") {
-        if (iterator.tagName === "OL") {
+        if (iterator.tagName === "OL" || iterator.tagName === "UL") {
           const ol = iterator;
           const unloadedSiblings = ol.querySelectorAll(":scope > li.unloaded");
           const totalSiblings = ol.querySelectorAll(":scope > li");
@@ -51,7 +55,9 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   const updateInputField = () => {
-    const hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
+    let hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
+    // a link to an entry on the page (such as /experience/#experience-...) is not filter text
+    if (hashValue && document.getElementById(hashValue)) hashValue = "";
     document.getElementById("bibsearch").value = hashValue;
     filterItems(hashValue);
   };
