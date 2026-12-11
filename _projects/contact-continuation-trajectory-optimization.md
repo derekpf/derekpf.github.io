@@ -67,13 +67,4 @@ I benchmarked CC-iLQR against standard iLQR across three simulated locomotion en
   Top: CC-iLQR on the same tasks finds a stable walking gait for Walker2d (left) and a dynamic running gait for HalfCheetah (right), from simple costs and no prespecified gait. Bottom: contact patches along the planned paths, vanilla iLQR (upper bars) vs. CC-iLQR (lower bars); Walker2d settles into a regular alternating gait, and HalfCheetah takes sparse, long strides.
 </div>
 
-<div class="row mt-3">
-  <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/contact-continuation-trajectory-optimization/convergence-vanilla-vs-cc-ilqr.png" class="img-fluid rounded z-depth-1" zoomable=true alt="Trajectory cost per iLQR iteration" %}
-  </div>
-</div>
-<div class="caption">
-  Trajectory cost per iteration for HalfCheetah, Walker2d, and Ant. CC-iLQR (solid) converges quickly and stably to lower costs, while vanilla iLQR (dotted) never converges.
-</div>
-
 These results demonstrate the potential of contact continuation for fast, general-purpose robotic motion planning, providing a foundation for real-time control of physical robots.
