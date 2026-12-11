@@ -1,6 +1,7 @@
 // Whole-box links.
 //
-// - An element with `data-card-link="URL"` (such as a CV experience entry) opens that URL.
+// - An element with `data-card-link="URL"` (a CV experience entry, or a project that has its
+//   own page) opens that URL.
 // - Each publication's main box opens its first listed link (DOI, arXiv, PDF, ...) exactly as
 //   that link does: the same URL and the same target. A publication with no links stays plain.
 //
