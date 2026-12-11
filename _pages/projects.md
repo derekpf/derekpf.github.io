@@ -2,37 +2,22 @@
 layout: page
 title: projects
 permalink: /projects/
-nav: false
+nav: true
 nav_order: 3
-horizontal: false
-_styles: >
-  .post-header {
-    border-bottom: 1px solid var(--global-divider-color);
-    padding-bottom: 0.5rem;
-  }
-  .post-description:empty {
-    display: none;
-  }
 ---
 
-<div class="projects">
-  {% assign sorted_projects = site.projects | sort: "date" | reverse %}
+<!-- Laid out like the publications page: a filter box, then projects grouped under year headings (newest first) -->
 
-{% if page.horizontal %}
+{% assign sorted_projects = site.projects | sort: "date" | reverse %}
+{% if sorted_projects.size > 0 %}
 
-<div class="container">
-<div class="row row-cols-1 row-cols-md-2">
-{% for project in sorted_projects %}
-{% include projects_horizontal.liquid %}
-{% endfor %}
-</div>
-</div>
-{% else %}
-<div class="row row-cols-1 row-cols-md-3">
-{% for project in sorted_projects %}
-{% include projects.liquid %}
+{% include bib_search.liquid %}
+
+<div class="publications">
+{% assign years = sorted_projects | group_by_exp: 'project', "project.date | date: '%Y'" %}
+{% for year in years %}
+<h2 class="bibliography">{{ year.name }}</h2>
+{% include project_highlights.liquid projects=year.items bare=true %}
 {% endfor %}
 </div>
 {% endif %}
-
-</div>

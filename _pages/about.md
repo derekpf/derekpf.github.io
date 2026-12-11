@@ -1,7 +1,7 @@
 ---
 layout: about
 title: about
-permalink: /about/
+permalink: /
 leap_hand_cube: true
 hero_skills: # tags scattered in the header under the section links
   - robotics
@@ -25,7 +25,7 @@ profile:
   image: prof_pic.jpg
   image_circular: false # crops the image to make it circular
 selected_papers: true # includes a list of papers marked as "selected={true}"
-project_highlights: true # includes projects marked as "highlight: true", newest first by date
+project_highlights: true # shows the 4 most recent projects (by date), newest first
 cv: true # loads the CV styles used by the previous-role renderer
 social: false # includes social icons at the bottom of the page
 
@@ -42,4 +42,4 @@ latest_posts:
 
 I've worked at every level of the robot control stack, ranging from low-level motor drivers to high-level planning and policy training. My experience spans deep/reinforcement learning, trajectory optimization, CUDA programming, and performant C++ control code across legged robots, manipulators, self-driving cars, surgical robots, and drones.
 
-I'm advised by [Prof. Aaron Johnson](https://www.meche.engineering.cmu.edu/directory/bios/johnson-aaron.html) at the [Robomechanics Lab](https://www.cmu.edu/me/robomechanicslab/). Right now, I'm researching differentiable-sim-based reinforcement learning for locomotion and manipulation, imitation learning for high-performance torque policies, and uncertainty quantification for world models.
+I'm advised by [Prof. Aaron Johnson](https://www.meche.engineering.cmu.edu/directory/bios/johnson-aaron.html) at the [Robomechanics Lab](https://www.cmu.edu/me/robomechanicslab/). Right now, I'm researching first-order reinforcement learning for locomotion and manipulation as well as post-train reinforcement learning for learning compliant behaviors.

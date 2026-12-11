@@ -19,16 +19,19 @@ for (const forbiddenScript of ["build:css", "build:tailwind", "build:tailwind:wa
 
 const config = read("_config.yml");
 const aboutPage = read("_pages/about.md");
-const homeRedirect = read("index.html");
-if (!/^permalink:\s*\/about\/$/m.test(aboutPage)) {
-  failures.push("The about page must publish at /about/.");
+const aboutRedirect = read("about.html");
+if (!/^permalink:\s*\/$/m.test(aboutPage)) {
+  failures.push("The about page must publish at the site root (/).");
+}
+if (exists("index.html")) {
+  failures.push("A root index.html would replace the about page at /.");
 }
 if (
-  !/^permalink:\s*\/$/m.test(homeRedirect) ||
-  !homeRedirect.includes('http-equiv="refresh"') ||
-  !homeRedirect.includes("'/about/' | relative_url")
+  !/^permalink:\s*\/about\/$/m.test(aboutRedirect) ||
+  !aboutRedirect.includes('http-equiv="refresh"') ||
+  !aboutRedirect.includes("'/' | relative_url")
 ) {
-  failures.push("The root index must redirect to /about/.");
+  failures.push("The old /about/ URL must redirect to the site root.");
 }
 
 if (!/^\s*theme:\s*al_folio_core\s*$/m.test(config)) {
