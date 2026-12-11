@@ -25,7 +25,7 @@ profile:
   image: prof_pic.jpg
   image_circular: false # crops the image to make it circular
 selected_papers: true # includes a list of papers marked as "selected={true}"
-project_highlights: true # shows the 4 most recent projects (by date), newest first
+project_highlights: true # shows the 2 most recent projects (by date), newest first
 cv: true # loads the CV styles used by the previous-role renderer
 social: false # includes social icons at the bottom of the page
 
