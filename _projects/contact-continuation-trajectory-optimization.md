@@ -3,7 +3,7 @@ layout: page
 title: Contact Continuation Trajectory Optimization
 date: 2026-04-16
 highlight: true
-img: assets/img/publication_preview/contact-continuation-trajectory-optimization.gif
+img: assets/img/publication_preview/contact-continuation-trajectory-optimization.mp4
 keywords:
   - trajectory optimization
   - model predictive control
@@ -18,10 +18,10 @@ Robots must effectively reason about physical contact to perform complex locomot
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/contact-continuation-trajectory-optimization/vanilla-ilqr-walker2d.gif" class="img-fluid rounded z-depth-1" zoomable=true alt="Standard iLQR on Walker2d" %}
+    {% include video.liquid path="assets/img/projects/contact-continuation-trajectory-optimization/vanilla-ilqr-walker2d.mp4" class="img-fluid rounded z-depth-1" autoplay=true loop=true muted=true title="Standard iLQR on Walker2d" %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/contact-continuation-trajectory-optimization/vanilla-ilqr-halfcheetah.gif" class="img-fluid rounded z-depth-1" zoomable=true alt="Standard iLQR on HalfCheetah" %}
+    {% include video.liquid path="assets/img/projects/contact-continuation-trajectory-optimization/vanilla-ilqr-halfcheetah.mp4" class="img-fluid rounded z-depth-1" autoplay=true loop=true muted=true title="Standard iLQR on HalfCheetah" %}
   </div>
 </div>
 <div class="caption">
@@ -49,10 +49,10 @@ I benchmarked CC-iLQR against standard iLQR across three simulated locomotion en
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/contact-continuation-trajectory-optimization/cc-ilqr-walker2d.gif" class="img-fluid rounded z-depth-1" zoomable=true alt="CC-iLQR on Walker2d" %}
+    {% include video.liquid path="assets/img/projects/contact-continuation-trajectory-optimization/cc-ilqr-walker2d.mp4" class="img-fluid rounded z-depth-1" autoplay=true loop=true muted=true title="CC-iLQR on Walker2d" %}
   </div>
   <div class="col-sm mt-3 mt-md-0">
-    {% include figure.liquid loading="lazy" path="assets/img/projects/contact-continuation-trajectory-optimization/cc-ilqr-halfcheetah.gif" class="img-fluid rounded z-depth-1" zoomable=true alt="CC-iLQR on HalfCheetah" %}
+    {% include video.liquid path="assets/img/projects/contact-continuation-trajectory-optimization/cc-ilqr-halfcheetah.mp4" class="img-fluid rounded z-depth-1" autoplay=true loop=true muted=true title="CC-iLQR on HalfCheetah" %}
   </div>
 </div>
 <div class="row mt-3">
