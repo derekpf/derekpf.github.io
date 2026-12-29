@@ -61,9 +61,10 @@ function initializeProgressElement() {
 }
 
 // The bar sits on the bottom border of the header. On the about page that border belongs to
-// the hero band until it scrolls up under the navbar, so follow it until then.
+// the hero band until it scrolls up under the navbar, so follow it until then. Its place comes from
+// the scroll position, because its own box is still a frame behind while a scroll event is handled.
 function placeProgressBar() {
-  const heroBottom = aboutHero ? Math.round(aboutHero.getBoundingClientRect().bottom) : 0;
+  const heroBottom = aboutHero ? Math.round(aboutHero.offsetHeight - getCurrentScrollPosition()) : 0;
   progressBar.style.top = `${Math.max(navbarHeight, heroBottom)}px`;
 }
 
