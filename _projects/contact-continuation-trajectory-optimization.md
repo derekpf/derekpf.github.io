@@ -28,7 +28,7 @@ Robots must effectively reason about physical contact to perform complex locomot
   Standard iLQR, whose contact gradients vanish until the feet touch the ground, gets trapped in conservative plans: the Walker2d collapses and stays down (left), and the HalfCheetah shuffles along without breaking contact (right).
 </div>
 
-I designed and developed **Contact Continuation Trajectory Optimization (CC-TO)**, a general framework that combines realistic contact simulation with smooth, informative gradients using MuJoCo. I applied this framework to the iterative Linear Quadratic Regulator (iLQR) algorithm, developing CC-iLQR to improve contact mode exploration while maintaining stable optimization convergence.
+This project introduces **Contact Continuation Trajectory Optimization (CC-TO)**, a general framework that combines realistic contact simulation with smooth, informative gradients using MuJoCo. We applied this framework to the iterative Linear Quadratic Regulator (iLQR) algorithm, developing CC-iLQR to improve contact mode exploration while maintaining stable optimization convergence.
 
 <div class="row mt-3 figures-same-height">
   <div class="col-sm mt-3 mt-md-0" style="--aspect: 1.486">
@@ -45,7 +45,7 @@ I designed and developed **Contact Continuation Trajectory Optimization (CC-TO)*
   Left: normal contact force against signed distance for MuJoCo's nominal contact model (blue) and its contact continuation (orange), which extends past the collision boundary so that gradients exist at a distance. Middle and right: the trajectory cost landscape seen by vanilla iLQR, and the smoother landscape after CC-TO mixes in contact continuation gradients.
 </div>
 
-I benchmarked CC-iLQR against standard iLQR across three simulated locomotion environments: HalfCheetah, Walker2d, and Ant. CC-iLQR reduced trajectory costs by **38–66%** and required over **90% fewer optimization iterations** across all three environments. It also discovered dynamic locomotion behaviors that conventional iLQR failed to produce.
+We benchmarked CC-iLQR against standard iLQR across three simulated locomotion environments: HalfCheetah, Walker2d, and Ant. CC-iLQR reduced trajectory costs by **38–66%** and required over **90% fewer optimization iterations** across all three environments. It also discovered dynamic locomotion behaviors that conventional iLQR failed to produce.
 
 <div class="row mt-3">
   <div class="col-sm-3 mt-3 mt-md-0">

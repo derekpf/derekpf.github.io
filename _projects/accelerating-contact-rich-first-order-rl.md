@@ -17,7 +17,7 @@ tagline: Reinforcement learning using differentiable simulation has historically
 
 Training robotic control policies through reinforcement learning often requires millions of simulated interactions, consuming substantial computational resources. Differentiable physics simulators offer more informative learning signals, but contact dynamics frequently introduce unstable gradients and expensive computations. This project aimed to make first-order reinforcement learning faster, more stable, and practical for contact-rich robotic tasks.
 
-I designed and developed **DashFORL**, a training framework encompassing differentiable simulation, reinforcement learning, and neural network architecture. After investigating the numerical and computational challenges of differentiating through contact dynamics, I implemented several techniques for stabilizing simulator gradients. I also developed BatchSHAC, a novel reinforcement learning algorithm that introduces truncated batching and analytic gradient reuse to improve training stability and efficiency.
+We designed and developed **DashFORL**, a training framework encompassing differentiable simulation, reinforcement learning, and neural network architecture. After investigating the numerical and computational challenges of differentiating through contact dynamics, we implemented several techniques for stabilizing simulator gradients. The framework also includes BatchSHAC, a novel reinforcement learning algorithm that introduces truncated batching and analytic gradient reuse to improve training stability and efficiency.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
@@ -28,7 +28,7 @@ I designed and developed **DashFORL**, a training framework encompassing differe
   Overview of DashFORL. Simulator (blue): stop-gradients through collision detection, contact anticipation, smoothed friction, median-relative gradient clipping, converged solves with implicit differentiation, and smooth reward drop-ins. Architecture (orange): twin categorical critics, weight projection, and inverted residual blocks. Algorithm (green): BatchSHAC's truncated batching, entropy regularization, and analytic policy gradient reuse.
 </div>
 
-I benchmarked DashFORL against PPO and standard SHAC on humanoid locomotion and robotic manipulation tasks. BatchSHAC achieved higher final rewards than PPO using **10–20× fewer environment interactions**. On the G1 humanoid locomotion task, it also achieved superior performance in **one-quarter of the training time**.
+DashFORL was benchmarked against PPO and standard SHAC on humanoid locomotion and robotic manipulation tasks. BatchSHAC achieved higher final rewards than PPO using **10–20× fewer environment interactions**. On the G1 humanoid locomotion task, it also achieved superior performance in **one-quarter of the training time**.
 
 <div class="row mt-3 figures-same-height">
   <div class="col-sm mt-3 mt-md-0" style="--aspect: 1.167">

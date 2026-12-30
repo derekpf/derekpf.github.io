@@ -14,7 +14,7 @@ tagline: Fluid dynamics are expensive to simulate, so we turn to neural surrogat
 
 Fluid simulation is essential to engineering applications such as aerospace design, HVAC systems, and urban planning. However, traditional numerical simulations can be computationally expensive. This project investigated whether modern generative models could provide faster, accurate alternatives for predicting turbulent fluid dynamics.
 
-I implemented and benchmarked two generative modeling approaches—conditional diffusion and conditional flow matching—for autoregressive simulation of Kolmogorov flow. Both methods used the same U-Net architecture to ensure a fair comparison. I evaluated their training behavior, prediction accuracy, and computational efficiency using DDIM sampling, Euler integration, and fourth-order Runge-Kutta integration.
+We implemented and benchmarked two generative modeling approaches—conditional diffusion and conditional flow matching—for autoregressive simulation of Kolmogorov flow. Both methods used the same U-Net architecture to ensure a fair comparison. Their training behavior, prediction accuracy, and computational efficiency were evaluated using DDIM sampling, Euler integration, and fourth-order Runge-Kutta integration.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">

@@ -15,7 +15,7 @@ tagline: Evidential deep learning enables single-forward-pass uncertainty quanti
 
 Autonomous systems must make reliable decisions even when their learned models are uncertain. This project aimed to improve the safety and performance of model-based reinforcement learning (MBRL) by enabling agents to quantify uncertainty without the computational overhead of multiple world models.
 
-I led the development of Posterior Evidential Model-Based Reinforcement Learning (PEMBRL), an uncertainty-aware framework built upon TD-MPC2. I designed and implemented a posterior evidential dynamics model that estimates both aleatoric and epistemic uncertainty in a single forward pass. I also redesigned the latent-state representation to enable calibrated uncertainty predictions and incorporated uncertainty penalties into model-predictive control.
+We developed Posterior Evidential Model-Based Reinforcement Learning (PEMBRL), an uncertainty-aware framework built upon TD-MPC2. Its posterior evidential dynamics model estimates both aleatoric and epistemic uncertainty in a single forward pass. We also redesigned the latent-state representation to enable calibrated uncertainty predictions and incorporated uncertainty penalties into model-predictive control.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
