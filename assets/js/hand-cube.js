@@ -1334,18 +1334,31 @@ async function mountHandCube(canvas, hint) {
   // Camera framing: fit the rest pose, plus the space the cube sweeps while it rolls (lifted,
   // and half a diagonal wide at 45 degrees).
   const fitPoints = [];
-  const bodyPoints = []; // just the hand and the cube at rest, which the hint sits above
+  const body = { left: Infinity, bottom: Infinity, top: -Infinity }; // the exact edges of the hand and the cube at rest, in the camera's view
+  let arrowsTop = -Infinity; // and the top of the arrows over them
   const collectFitPoints = () => {
     scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld();
+    const addToBody = (p) => {
+      const { x, y } = p.applyMatrix4(camera.matrixWorldInverse);
+      body.left = Math.min(body.left, x);
+      body.bottom = Math.min(body.bottom, y);
+      body.top = Math.max(body.top, y);
+    };
+    for (const o of lineParts) {
+      const at = o.geometry.getAttribute("position");
+      for (let i = 0; i < at.count; i++) addToBody(new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld));
+    }
+    for (const x of [-HALF, HALF])
+      for (const y of [-HALF, HALF]) for (const z of [-HALF, HALF]) addToBody(V(REST_CENTER).add(new THREE.Vector3(x, y, z)));
     const bb = new THREE.Box3();
     for (const o of lineParts) {
       bb.setFromObject(o);
       for (const x of [bb.min.x, bb.max.x])
         for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) fitPoints.push(new THREE.Vector3(x, y, z));
     }
-    bodyPoints.push(...fitPoints);
-    for (const x of [-HALF, HALF]) for (const y of [-HALF, HALF]) bodyPoints.push(V(REST_CENTER).add(new THREE.Vector3(x, y, HALF)));
     // the preview arrows: the rolls, and the spin
+    const arrows = fitPoints.length;
     for (const dir of CLICKABLE) {
       const at = guideArc(V(dir));
       for (let k = 0; k <= 8; k++) fitPoints.push(at(GUIDE_SPAN[0] + ((GUIDE_SPAN[1] - GUIDE_SPAN[0]) * k) / 8));
@@ -1360,29 +1373,49 @@ async function mountHandCube(canvas, hint) {
       fitPoints.push(...axis);
       labelAxis(axis, (p, q) => fitPoints.push(p, q));
     }
+    for (const p of fitPoints.slice(arrows)) arrowsTop = Math.max(arrowsTop, p.clone().applyMatrix4(camera.matrixWorldInverse).y);
     const reach = HALF * Math.SQRT2;
     for (const x of [-reach, reach]) for (const y of [-reach, reach]) fitPoints.push(new THREE.Vector3(x, y, 2 * reach + GAP));
   };
-  // Stretch the canvas from the left edge of the page title to the left edge of the first
-  // navigation link, so the drawing sits centred between the two. When the links are
-  // collapsed into the mobile menu, use the full width of the band.
+  const skills = document.getElementById("hero-skills");
+  const navbar = document.getElementById("navbar");
+  const BLEED = 12; // px of canvas left of the page's edge, for what moves past the drawing's own
+  const NAME_GAP = 4; // px between the site's name and the arrows under it
+  // The skill tags beside the drawing: the top and bottom of their rows, from the top of the canvas.
+  const tagRows = () => {
+    const box = skills?.getBoundingClientRect();
+    if (!box?.height) return null; // hidden, or the page has none
+    const { top } = canvas.getBoundingClientRect();
+    return { top: box.top - top, bottom: box.bottom - top };
+  };
+  // The baseline of the site's name, from the top of the navbar (and so of the canvas, before the
+  // page scrolls).
+  const nameBaseline = () => {
+    const name = navbar?.querySelector(".navbar-brand");
+    if (!name) return 0;
+    const text = document.createRange();
+    text.selectNodeContents(name);
+    const { fontWeight, fontSize, fontFamily } = getComputedStyle(name);
+    const pen = document.createElement("canvas").getContext("2d");
+    pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+    return text.getBoundingClientRect().top + pen.measureText("D").fontBoundingBoxAscent - navbar.getBoundingClientRect().top;
+  };
+  // Stretch the canvas from the left edge of the page title to the left edge of the skill tags, or
+  // over the full width of the band when they are hidden for want of room beside them.
   const placeCanvas = () => {
     const inner = canvas.parentElement.getBoundingClientRect();
     const title = document.querySelector(".post-title");
-    const link = document.querySelector("#navbar .navbar-nav .nav-link");
     let left = title ? title.getBoundingClientRect().left : inner.left;
     let right = inner.right;
-    const linkBox = link && link.getBoundingClientRect();
-    if (linkBox && linkBox.width > 0 && link.offsetParent) {
-      right = linkBox.left + (parseFloat(getComputedStyle(link).paddingLeft) || 0);
+    if (skills) {
+      skills.hidden = false;
+      if (skills.offsetParent) right = Math.min(...[...skills.children].map((tag) => tag.getBoundingClientRect().left));
+      skills.hidden = right - left < 160;
     }
-    // the skill tags sit under the links (placed by CSS); hide them when there is no room
-    const skills = document.getElementById("hero-skills");
-    if (skills) skills.hidden = right - left < 160;
     if (right - left < 160) {
       left = inner.left;
       right = inner.right;
-    }
+    } else if (skills?.offsetParent) left -= BLEED;
     canvas.style.left = `${Math.round(left - inner.left)}px`;
     canvas.style.width = `${Math.round(right - left)}px`;
   };
@@ -1403,18 +1436,31 @@ async function mountHandCube(canvas, hint) {
       maxY = Math.max(maxY, c.y);
     }
     const pad = 1.08;
-    let halfW = ((maxX - minX) / 2) * pad;
-    let halfH = ((maxY - minY) / 2) * pad;
-    const cy = (maxY + minY) / 2;
-    const aspect = w / hgt;
-    if (halfW / halfH > aspect) halfH = halfW / aspect;
-    else halfW = halfH * aspect;
-    // centred in the canvas, which placeCanvas stretches between the title and the nav links
-    const cx = (maxX + minX) / 2;
-    camera.left = cx - halfW;
-    camera.right = cx + halfW;
-    camera.top = cy + halfH;
-    camera.bottom = cy - halfH;
+    const rows = tagRows();
+    // How much of the view a pixel shows, and which point of the view goes where on the canvas.
+    let perPx = ((maxX - minX) * pad) / w; // no wider than the canvas
+    let from = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    let to = { x: w / 2, y: hgt / 2 };
+    if (rows) {
+      // Beside the skill tags, the drawing starts at the page's left edge. It reaches from the top of
+      // the tags to halfway between the bottom of them and of the band, or not quite as high up where
+      // the arrows over it would run into the site's name.
+      const bottom = (rows.bottom + hgt) / 2;
+      perPx = Math.max(
+        perPx,
+        (body.top - body.bottom) / (bottom - rows.top),
+        (arrowsTop - body.bottom) / (bottom - nameBaseline() - NAME_GAP)
+      );
+      from = { x: body.left, y: body.bottom };
+      to = { x: BLEED, y: bottom };
+    } else {
+      // on its own, all of it fills the canvas, with the arrows and the rolling cube
+      perPx = Math.max(perPx, ((maxY - minY) * pad) / hgt);
+    }
+    camera.left = from.x - perPx * to.x;
+    camera.right = camera.left + perPx * w;
+    camera.top = from.y + perPx * to.y;
+    camera.bottom = camera.top - perPx * hgt;
     camera.updateProjectionMatrix();
     const px = renderer.getPixelRatio();
     for (const [material, width] of [
@@ -1427,13 +1473,10 @@ async function mountHandCube(canvas, hint) {
       material.uniforms.linewidth.value = width * px;
     }
     if (hint) {
-      // the hint sits centred over the cube, its bottom at the top of the hand and cube
-      let top = -Infinity;
-      for (const p of bodyPoints) top = Math.max(top, p.clone().applyMatrix4(camera.matrixWorldInverse).y);
-      const middle = V(REST_CENTER).applyMatrix4(camera.matrixWorldInverse).x;
-      const across = (middle - camera.left) / (camera.right - camera.left);
-      hint.style.left = `${canvas.offsetLeft + Math.round(across * w)}px`;
-      hint.style.top = `${canvas.offsetTop + Math.round(((camera.top - top) / (camera.top - camera.bottom)) * hgt)}px`;
+      // the hint is centred over the cube, at the top of the drawing (the styles put it just above)
+      const face = V(REST_CENTER).add(new THREE.Vector3(0, 0, HALF)).applyMatrix4(camera.matrixWorldInverse);
+      hint.style.left = `${canvas.offsetLeft + (face.x - camera.left) / perPx}px`;
+      hint.style.top = `${canvas.offsetTop + (camera.top - body.top) / perPx}px`;
     }
     requestRender();
   };
@@ -1887,10 +1930,15 @@ async function mountHandCube(canvas, hint) {
     requestRender();
   });
 
-  new ResizeObserver(fitCamera).observe(canvas);
+  const resized = new ResizeObserver(fitCamera);
+  resized.observe(canvas);
+  if (skills) resized.observe(skills); // as they show, hide or wrap
   placeCanvas();
   window.addEventListener("resize", placeCanvas);
-  document.fonts?.ready.then(placeCanvas);
+  document.fonts?.ready.then(() => {
+    placeCanvas();
+    fitCamera();
+  });
   new IntersectionObserver((entries) => {
     visible = entries[0].isIntersecting;
     if (visible) requestRender();
