@@ -1334,7 +1334,7 @@ async function mountHandCube(canvas, hint) {
   // Camera framing: fit the rest pose, plus the space the cube sweeps while it rolls (lifted,
   // and half a diagonal wide at 45 degrees).
   const fitPoints = [];
-  const body = { left: Infinity, bottom: Infinity, top: -Infinity }; // the exact edges of the hand and the cube at rest, in the camera's view
+  const body = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity }; // the exact edges of the hand and the cube at rest, in the camera's view
   let arrowsTop = -Infinity; // and the top of the arrows over them
   const collectFitPoints = () => {
     scene.updateMatrixWorld(true);
@@ -1342,6 +1342,7 @@ async function mountHandCube(canvas, hint) {
     const addToBody = (p) => {
       const { x, y } = p.applyMatrix4(camera.matrixWorldInverse);
       body.left = Math.min(body.left, x);
+      body.right = Math.max(body.right, x);
       body.bottom = Math.min(body.bottom, y);
       body.top = Math.max(body.top, y);
     };
@@ -1379,14 +1380,21 @@ async function mountHandCube(canvas, hint) {
   };
   const skills = document.getElementById("hero-skills");
   const navbar = document.getElementById("navbar");
-  const BLEED = 12; // px of canvas left of the page's edge, for what moves past the drawing's own
+  const BLEED = 12; // px of canvas left of the page's edge, for what moves past the drawing's own (as in the styles)
   const NAME_GAP = 4; // px between the site's name and the arrows under it
-  // The skill tags beside the drawing: the top and bottom of their rows, from the top of the canvas.
+  const TAGS_GAP = 9; // px at least between the drawing and the box of the skill tags
+  // The rows of skill tags beside the drawing: the top and bottom of each, from the top of the canvas.
+  // (Tags that found no room in the box are in rows below it, which do not show.)
   const tagRows = () => {
     const box = skills?.getBoundingClientRect();
-    if (!box?.height) return null; // hidden, or the page has none
+    if (!box?.height) return []; // hidden, or the page has none
     const { top } = canvas.getBoundingClientRect();
-    return { top: box.top - top, bottom: box.bottom - top };
+    const rows = new Map();
+    for (const tag of skills.children) {
+      const r = tag.getBoundingClientRect();
+      if (r.bottom < box.bottom + 1) rows.set(Math.round(r.top), { top: r.top - top, bottom: r.bottom - top });
+    }
+    return [...rows.values()];
   };
   // The baseline of the site's name, from the top of the navbar (and so of the canvas, before the
   // page scrolls).
@@ -1399,25 +1407,6 @@ async function mountHandCube(canvas, hint) {
     const pen = document.createElement("canvas").getContext("2d");
     pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
     return text.getBoundingClientRect().top + pen.measureText("D").fontBoundingBoxAscent - navbar.getBoundingClientRect().top;
-  };
-  // Stretch the canvas from the left edge of the page title to the left edge of the skill tags, or
-  // over the full width of the band when they are hidden for want of room beside them.
-  const placeCanvas = () => {
-    const inner = canvas.parentElement.getBoundingClientRect();
-    const title = document.querySelector(".post-title");
-    let left = title ? title.getBoundingClientRect().left : inner.left;
-    let right = inner.right;
-    if (skills) {
-      skills.hidden = false;
-      if (skills.offsetParent) right = Math.min(...[...skills.children].map((tag) => tag.getBoundingClientRect().left));
-      skills.hidden = right - left < 160;
-    }
-    if (right - left < 160) {
-      left = inner.left;
-      right = inner.right;
-    } else if (skills?.offsetParent) left -= BLEED;
-    canvas.style.left = `${Math.round(left - inner.left)}px`;
-    canvas.style.width = `${Math.round(right - left)}px`;
   };
   const fitCamera = () => {
     const w = canvas.clientWidth || 1;
@@ -1441,16 +1430,21 @@ async function mountHandCube(canvas, hint) {
     let perPx = ((maxX - minX) * pad) / w; // no wider than the canvas
     let from = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
     let to = { x: w / 2, y: hgt / 2 };
-    if (rows) {
-      // Beside the skill tags, the drawing starts at the page's left edge. It reaches from the top of
-      // the tags to halfway between the bottom of them and of the band, or not quite as high up where
-      // the arrows over it would run into the site's name.
-      const bottom = (rows.bottom + hgt) / 2;
-      perPx = Math.max(
-        perPx,
-        (body.top - body.bottom) / (bottom - rows.top),
-        (arrowsTop - body.bottom) / (bottom - nameBaseline() - NAME_GAP)
-      );
+    if (rows.length) {
+      // Beside the skill tags, the drawing starts at the page's left edge, and its top is level with
+      // theirs. It is as tall as some rows of them (the styles say how many) and half the space that
+      // is left under the last row, or not quite as tall where the arrows over it would run into the
+      // site's name.
+      const { top } = rows[0];
+      const last = rows[Math.min(Number(getComputedStyle(skills).getPropertyValue("--cube-rows")) || 2, rows.length) - 1];
+      let bottom = last.bottom + (hgt - rows.at(-1).bottom) / 2;
+      perPx = Math.max(perPx, (body.top - body.bottom) / (bottom - top), (arrowsTop - body.bottom) / (bottom - nameBaseline() - NAME_GAP));
+      // Where there is too little width left for that, it is smaller, and in the middle of those rows.
+      const room = skills.getBoundingClientRect().left - canvas.getBoundingClientRect().left - BLEED - TAGS_GAP;
+      if ((body.right - body.left) / perPx > room) {
+        perPx = (body.right - body.left) / room;
+        bottom = Math.min(bottom, (top + last.bottom + (body.top - body.bottom) / perPx) / 2);
+      }
       from = { x: body.left, y: body.bottom };
       to = { x: BLEED, y: bottom };
     } else {
@@ -1930,15 +1924,11 @@ async function mountHandCube(canvas, hint) {
     requestRender();
   });
 
+  // (the window's own resize event may come before the page has its new layout, as when a phone turns)
   const resized = new ResizeObserver(fitCamera);
   resized.observe(canvas);
-  if (skills) resized.observe(skills); // as they show, hide or wrap
-  placeCanvas();
-  window.addEventListener("resize", placeCanvas);
-  document.fonts?.ready.then(() => {
-    placeCanvas();
-    fitCamera();
-  });
+  if (skills) resized.observe(skills);
+  document.fonts?.ready.then(fitCamera);
   new IntersectionObserver((entries) => {
     visible = entries[0].isIntersecting;
     if (visible) requestRender();
@@ -1951,14 +1941,17 @@ async function mountHandCube(canvas, hint) {
   fitCamera();
 }
 
-// Fade the navbar background back in once the hero has scrolled underneath it.
+// The navbar has its own background while the hero moves under it, and the one it has on the other
+// pages once the hero is gone. At the top of the page the hero is pinned (see the styles).
 function trackHeroScroll() {
   const hero = document.getElementById("about-hero");
   const nav = document.getElementById("navbar");
   if (!hero || !nav) return;
   const update = () => {
-    const past = window.scrollY > hero.offsetHeight - nav.offsetHeight - 1;
-    nav.classList.toggle("is-past-hero", past);
+    const scrolled = window.scrollY > 0; // (it is negative while the page is pulled past its top)
+    hero.classList.toggle("is-pinned", !scrolled);
+    nav.classList.toggle("is-scrolled", scrolled);
+    nav.classList.toggle("is-past-hero", window.scrollY >= hero.offsetHeight);
   };
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);

@@ -35,7 +35,17 @@ document.addEventListener("DOMContentLoaded", () => {
       toggle.classList.toggle("collapsed", isOpen);
       toggle.setAttribute("aria-expanded", String(!isOpen));
     });
+
+    // A link in the menu leaves the page, which should not come back with the menu open.
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest("a[href]:not([data-nav-dropdown-toggle])")) {
+        closeNav(toggle);
+      }
+    });
   });
+
+  // Wider windows, such as a phone turned on its side, have the links in the bar instead.
+  window.matchMedia("(min-width: 576px)").addEventListener("change", () => navToggles.forEach(closeNav));
 
   const navDropdownToggles = Array.from(document.querySelectorAll("[data-nav-dropdown-toggle]"));
   const closeAllNavDropdowns = (except) => {
