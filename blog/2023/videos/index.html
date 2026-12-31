@@ -19,15 +19,24 @@
   :root {
     --max-content-width: 880px;
   }
-</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%A4%96&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=35111d4fcff5766cc5487e57ee22c542"> <link rel="canonical" href="https://derekpf.github.io/blog/2023/videos/"> <script>
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%A4%96&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=4ba51b8259ec167edbb9356ff1bbfe00"> <link rel="canonical" href="https://derekpf.github.io/blog/2023/videos/"> <link rel="expect" href="#navbar" blocking="render"> <script>
   (function () {
     var root = document.documentElement;
-    root.classList.add("page-loading");
+    var fromHere = document.referrer.indexOf(window.location.origin + "/") === 0;
+    var entry = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    var again = !!entry && entry.type !== "navigate"; // reloaded, or reached with the back/forward buttons
+    root.classList.add(fromHere || again ? "page-loading" : "page-arriving");
+    // how far the page has scrolled, for the about page's band to meet the navbar (see _navbar.scss)
+    var markScroll = function () {
+      root.style.setProperty("--page-scroll", window.scrollY + "px");
+    };
+    window.addEventListener("scroll", markScroll, { passive: true });
     var done = false;
     var reveal = function () {
       if (done) return;
       done = true;
-      root.classList.remove("page-loading");
+      window.removeEventListener("scroll", markScroll);
+      root.classList.remove("page-loading", "page-arriving");
     };
     // The time limit starts at the first frame and reveals through two more frames, so the
     // hidden page is always drawn first and the fade runs even if the first frame is late.
@@ -39,7 +48,7 @@
     requestAnimationFrame(function () {
       setTimeout(revealSoon, 2500);
     });
-    // Page leave: before following a link to another page on this site, fade this page out,
+    // Page leave: before following a link to another page on this site, fade this page's content out,
     // so nothing is seen while it tears down (the PDF viewer turns black as it unloads, for one).
     var leaving = false;
     var leave = function (href) {
@@ -50,6 +59,7 @@
         return;
       }
       leaving = true;
+      markScroll();
       root.classList.add("page-leaving");
       var go = function () {
         window.location.href = url.href;
@@ -68,12 +78,19 @@
       event.preventDefault();
       leave(url.href);
     });
-    // a page brought back by the back/forward buttons shows at once, without either fade
+    // A page brought back as it was by the back/forward buttons shows at once, without either fade.
+    // (Browsers with view transitions blend the two pages: see _layout.scss.)
     window.addEventListener("pageshow", function (event) {
       if (!event.persisted) return;
       leaving = false;
+      root.classList.add("page-restored");
       root.classList.remove("page-leaving");
       reveal();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          root.classList.remove("page-restored");
+        });
+      });
     });
     var whenParsed = function (fn) {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn, { once: true });
