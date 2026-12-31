@@ -18,6 +18,7 @@ hero_skills: # tags scattered in the header under the section links
   - C++
   - contact modeling
   - trajectory optimization
+heading: Hi there! I'm [first_name]. # [first_name] is filled in from _config.yml; leave this line out to show the site title
 subtitle: <strong>Robot Learning Engineer • Dexmate</strong><br>M.S. in Mechanical Engineering • CMU
 
 profile:
@@ -40,6 +41,6 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-I've worked at every level of the robot control stack, ranging from low-level motor drivers to high-level planning and policy training. My experience spans deep/reinforcement learning, trajectory optimization, CUDA programming, and performant C++ control code across legged robots, manipulators, self-driving cars, surgical robots, and drones.
+My experience spans deep/reinforcement learning, trajectory optimization, and performant C++ controls software across humanoids, quadrupeds, self-driving cars, surgical robots, and drones.
 
-I'm advised by [Prof. Aaron Johnson](https://www.meche.engineering.cmu.edu/directory/bios/johnson-aaron.html) at the [Robomechanics Lab](https://www.cmu.edu/me/robomechanicslab/). Right now, I'm researching first-order reinforcement learning for locomotion and manipulation as well as post-train reinforcement learning for learning compliant behaviors.
+I'm advised by [Prof. Aaron Johnson](https://www.meche.engineering.cmu.edu/directory/bios/johnson-aaron.html) at the [Robomechanics Lab](https://www.cmu.edu/me/robomechanicslab/). Right now, I'm researching first-order reinforcement learning for locomotion and manipulation as well as reinforcement learning for post-training compliant behaviors.
