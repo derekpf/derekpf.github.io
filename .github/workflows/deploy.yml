@@ -99,7 +99,9 @@ jobs:
           value: ${{ github.repository }}
       - name: Install and Build 🔧
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
+          sudo apt-get update && sudo apt-get install -y imagemagick poppler-utils
+          # the picture of the résumé that phones show (see _pages/resume.md)
+          pdftocairo -svg -f 1 -l 1 assets/pdf/derek_fan_resume.pdf assets/pdf/derek_fan_resume.svg
           pip3 install --upgrade nbconvert
           export JEKYLL_ENV=production
           bundle exec jekyll build
