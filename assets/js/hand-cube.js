@@ -1382,17 +1382,18 @@ async function mountHandCube(canvas, hint) {
   const navbar = document.getElementById("navbar");
   const BLEED = 12; // px of canvas left of the page's edge, for what moves past the drawing's own (as in the styles)
   const NAME_GAP = 4; // px between the site's name and the arrows under it
-  const TAGS_GAP = 9; // px at least between the drawing and the box of the skill tags
-  // The rows of skill tags beside the drawing: the top and bottom of each, from the top of the canvas.
+  const TAGS_GAP = 9; // px at least between the drawing and the skill tags beside it
+  // The rows of skill tags: the top, bottom and left end of each, from the top left of the canvas.
   // (Tags that found no room in the box are in rows below it, which do not show.)
   const tagRows = () => {
     const box = skills?.getBoundingClientRect();
     if (!box?.height) return []; // hidden, or the page has none
-    const { top } = canvas.getBoundingClientRect();
+    const { top, left } = canvas.getBoundingClientRect();
     const rows = new Map();
     for (const tag of skills.children) {
       const r = tag.getBoundingClientRect();
-      if (r.bottom < box.bottom + 1) rows.set(Math.round(r.top), { top: r.top - top, bottom: r.bottom - top });
+      const key = Math.round(r.top); // the first tag of a row is its left end
+      if (r.bottom < box.bottom + 1 && !rows.has(key)) rows.set(key, { top: r.top - top, bottom: r.bottom - top, left: r.left - left });
     }
     return [...rows.values()];
   };
@@ -1437,12 +1438,17 @@ async function mountHandCube(canvas, hint) {
       // run into the site's name.
       const setting = (name, value) => Number(getComputedStyle(skills).getPropertyValue(name)) || value;
       const first = Math.min(setting("--cube-first-row", 1), rows.length) - 1;
-      const last = rows[Math.min(first + setting("--cube-rows", 2), rows.length) - 1];
+      const beside = rows.slice(first, first + setting("--cube-rows", 2));
+      const last = beside.at(-1);
+      const under = rows[first + beside.length];
       const top = Math.max(rows[first].top, nameBaseline() + 2 * NAME_GAP + (hint?.offsetHeight ?? 0));
       let bottom = last.bottom + (hgt - rows.at(-1).bottom) / 2;
-      perPx = Math.max(perPx, (body.top - body.bottom) / (bottom - top), (arrowsTop - body.bottom) / (bottom - nameBaseline() - NAME_GAP));
+      const scale = () => Math.max(perPx, (body.top - body.bottom) / (bottom - top), (arrowsTop - body.bottom) / (bottom - nameBaseline() - NAME_GAP));
+      // (on phones there may be a row of tags right under it, and then it is half the space to that)
+      if (under && under.left < BLEED + (body.right - body.left) / scale()) bottom = (last.bottom + under.top) / 2;
+      perPx = scale();
       // Where there is too little width left for that, it is smaller, and in the middle of those rows.
-      const room = skills.getBoundingClientRect().left - canvas.getBoundingClientRect().left - BLEED - TAGS_GAP;
+      const room = Math.min(...beside.map((row) => row.left)) - BLEED - TAGS_GAP;
       if ((body.right - body.left) / perPx > room) {
         perPx = (body.right - body.left) / room;
         bottom = Math.min(bottom, (top + last.bottom + (body.top - body.bottom) / perPx) / 2);
