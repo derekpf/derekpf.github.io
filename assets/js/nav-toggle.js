@@ -1,60 +1,67 @@
-// The about page's band goes up like a curtain as soon as the page scrolls, and comes down again at its
-// top (see _navbar.scss).
+// The phone menu is part of the header (see _navbar.scss), and so of the bar that is left when the about
+// page's band is up: the band goes up before the menu comes down, and comes back after it.
+let menuOpen = false;
+
+// The about page's band goes up like a curtain as soon as the page scrolls, and comes down again at its top.
 const aboutBand = document.getElementById("about-hero");
+const drawBand = () => aboutBand?.classList.toggle("is-raised", menuOpen || window.scrollY > 0); // (negative while pulled past the top)
 if (aboutBand) {
-  const drawBand = () => aboutBand.classList.toggle("is-raised", window.scrollY > 0); // (negative while pulled past the top)
   window.addEventListener("scroll", drawBand, { passive: true });
   drawBand();
 }
 
+// When the element's transitions are over, which is at once if it has none.
+const settled = (element) => Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
+
 document.addEventListener("DOMContentLoaded", () => {
-  const navToggles = Array.from(document.querySelectorAll("[data-nav-toggle]"));
+  const toggle = document.querySelector("[data-nav-toggle]");
+  const panel = toggle && document.getElementById(toggle.getAttribute("data-nav-toggle"));
+  const header = toggle?.closest("header");
 
-  const closeNav = (toggle) => {
-    const targetId = toggle.getAttribute("data-nav-toggle") || toggle.getAttribute("aria-controls");
-    if (!targetId) {
-      return;
-    }
-
-    const panel = document.getElementById(targetId);
-    if (!panel) {
-      return;
-    }
-
-    panel.classList.remove("show");
-    toggle.classList.add("collapsed");
-    toggle.setAttribute("aria-expanded", "false");
+  const setMenu = (open) => {
+    menuOpen = open;
+    toggle.classList.toggle("collapsed", !open);
+    toggle.setAttribute("aria-expanded", String(open));
   };
 
-  navToggles.forEach((toggle) => {
-    const targetId = toggle.getAttribute("data-nav-toggle") || toggle.getAttribute("aria-controls");
-    if (!targetId) {
-      return;
-    }
+  const openNav = async () => {
+    setMenu(true);
+    drawBand();
+    if (aboutBand) await settled(aboutBand);
+    if (!menuOpen) return; // closed again in the meantime
+    const links = panel.firstElementChild;
+    header.style.setProperty("--menu-width", `${panel.offsetWidth}px`);
+    header.style.setProperty("--menu-height", `${links.offsetTop + links.offsetHeight}px`);
+    header.classList.add("menu-drawn", "menu-down");
+    panel.classList.add("show");
+  };
 
-    const panel = document.getElementById(targetId);
-    if (!panel) {
-      return;
-    }
+  const closeNav = async () => {
+    if (!menuOpen) return;
+    setMenu(false);
+    header.classList.remove("menu-down");
+    panel.classList.remove("show");
+    await settled(header);
+    if (menuOpen) return;
+    header.classList.remove("menu-drawn");
+    drawBand();
+  };
 
+  if (panel && header) {
     toggle.addEventListener("click", (event) => {
       event.preventDefault();
-      const isOpen = panel.classList.contains("show");
-      panel.classList.toggle("show", !isOpen);
-      toggle.classList.toggle("collapsed", isOpen);
-      toggle.setAttribute("aria-expanded", String(!isOpen));
+      if (menuOpen) closeNav();
+      else openNav();
     });
 
     // A link in the menu leaves the page, which should not come back with the menu open.
     panel.addEventListener("click", (event) => {
-      if (event.target.closest("a[href]:not([data-nav-dropdown-toggle])")) {
-        closeNav(toggle);
-      }
+      if (event.target.closest("a[href]:not([data-nav-dropdown-toggle])")) closeNav();
     });
-  });
 
-  // Wider windows, such as a phone turned on its side, have the links in the bar instead.
-  window.matchMedia("(min-width: 576px)").addEventListener("change", () => navToggles.forEach(closeNav));
+    // Wider windows, such as a phone turned on its side, have the links in the bar instead.
+    window.matchMedia("(min-width: 576px)").addEventListener("change", closeNav);
+  }
 
   const navDropdownToggles = Array.from(document.querySelectorAll("[data-nav-dropdown-toggle]"));
   const closeAllNavDropdowns = (except) => {
@@ -95,26 +102,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("click", (event) => {
-    navToggles.forEach((toggle) => {
-      const targetId = toggle.getAttribute("data-nav-toggle") || toggle.getAttribute("aria-controls");
-      const panel = targetId ? document.getElementById(targetId) : null;
-      if (!panel || !panel.classList.contains("show")) {
-        return;
-      }
-
-      const clickedInsidePanel = panel.contains(event.target);
-      const clickedToggle = toggle.contains(event.target);
-      if (!clickedInsidePanel && !clickedToggle) {
-        closeNav(toggle);
-      }
-    });
-
+    if (!panel?.contains(event.target) && !toggle?.contains(event.target)) closeNav();
     closeAllNavDropdowns();
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      navToggles.forEach(closeNav);
+      closeNav();
       closeAllNavDropdowns();
     }
   });

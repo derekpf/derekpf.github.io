@@ -1432,11 +1432,13 @@ async function mountHandCube(canvas, hint) {
     let to = { x: w / 2, y: hgt / 2 };
     if (rows.length) {
       // Beside the skill tags, the drawing starts at the page's left edge, and its top is level with
-      // theirs. It is as tall as some rows of them (the styles say how many) and half the space that
-      // is left under the last row, or not quite as tall where the arrows over it would run into the
-      // site's name.
-      const { top } = rows[0];
-      const last = rows[Math.min(Number(getComputedStyle(skills).getPropertyValue("--cube-rows")) || 2, rows.length) - 1];
+      // theirs. It is as tall as some rows of them (the styles say which) and half the space that
+      // is left under the last row, or not quite as tall where the arrows or the hint over it would
+      // run into the site's name.
+      const setting = (name, value) => Number(getComputedStyle(skills).getPropertyValue(name)) || value;
+      const first = Math.min(setting("--cube-first-row", 1), rows.length) - 1;
+      const last = rows[Math.min(first + setting("--cube-rows", 2), rows.length) - 1];
+      const top = Math.max(rows[first].top, nameBaseline() + 2 * NAME_GAP + (hint?.offsetHeight ?? 0));
       let bottom = last.bottom + (hgt - rows.at(-1).bottom) / 2;
       perPx = Math.max(perPx, (body.top - body.bottom) / (bottom - top), (arrowsTop - body.bottom) / (bottom - nameBaseline() - NAME_GAP));
       // Where there is too little width left for that, it is smaller, and in the middle of those rows.
