@@ -1929,10 +1929,22 @@ async function mountHandCube(canvas, hint) {
   resized.observe(canvas);
   if (skills) resized.observe(skills);
   document.fonts?.ready.then(fitCamera);
-  new IntersectionObserver((entries) => {
-    visible = entries[0].isIntersecting;
-    if (visible) requestRender();
-  }).observe(canvas);
+  // nothing is drawn while the band the canvas is in is up (see nav-toggle.js), once it has got there
+  const band = canvas.closest(".about-hero");
+  if (band) {
+    let raised;
+    const watchBand = () => {
+      clearTimeout(raised);
+      if (band.classList.contains("is-raised")) {
+        raised = setTimeout(() => (visible = false), 300);
+      } else if (!visible) {
+        visible = true;
+        requestRender();
+      }
+    };
+    new MutationObserver(watchBand).observe(band, { attributes: true, attributeFilter: ["class"] });
+    watchBand();
+  }
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   updateFingers();
@@ -1941,24 +1953,6 @@ async function mountHandCube(canvas, hint) {
   fitCamera();
 }
 
-// The navbar has its own background while the hero moves under it, and the one it has on the other
-// pages once the hero is gone. At the top of the page the hero is pinned (see the styles).
-function trackHeroScroll() {
-  const hero = document.getElementById("about-hero");
-  const nav = document.getElementById("navbar");
-  if (!hero || !nav) return;
-  const update = () => {
-    const scrolled = window.scrollY > 0; // (it is negative while the page is pulled past its top)
-    hero.classList.toggle("is-pinned", !scrolled);
-    nav.classList.toggle("is-scrolled", scrolled);
-    nav.classList.toggle("is-past-hero", window.scrollY >= hero.offsetHeight);
-  };
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  update();
-}
-
-trackHeroScroll();
 const heroCanvas = document.getElementById("hand-cube-canvas");
 if (heroCanvas) {
   mountHandCube(heroCanvas, document.getElementById("hand-cube-hint"))

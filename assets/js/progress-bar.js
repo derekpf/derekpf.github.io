@@ -11,8 +11,6 @@
  */
 
 const progressBar = document.getElementById("progress");
-const aboutHero = document.getElementById("about-hero");
-let navbarHeight = 0;
 
 window.addEventListener("load", () => {
   setTimeout(progressBarSetup, 50);
@@ -25,7 +23,6 @@ function progressBarSetup() {
     initializeProgressElement();
     document.addEventListener("scroll", () => {
       progressBar.value = getCurrentScrollPosition();
-      placeProgressBar();
     });
     window.addEventListener("resize", initializeProgressElement);
   } else {
@@ -49,23 +46,16 @@ function getElementOuterHeightWithMargins(element) {
 
 function initializeProgressElement() {
   const navbar = document.getElementById("navbar");
-  navbarHeight = Math.round(getElementOuterHeightWithMargins(navbar));
+  const navbarHeight = Math.round(getElementOuterHeightWithMargins(navbar));
 
   // The about hero reserves its own (taller) space under the navbar in CSS.
   if (!document.body.classList.contains("has-about-hero")) {
     document.body.style.paddingTop = `${navbarHeight}px`;
   }
-  placeProgressBar();
+  // on the bottom border of the navbar (on the about page it only shows once the band is up: see _navbar.scss)
+  progressBar.style.top = `${navbarHeight}px`;
   progressBar.max = getDistanceToScroll();
   progressBar.value = getCurrentScrollPosition();
-}
-
-// The bar sits on the bottom border of the header. On the about page that border belongs to
-// the hero band until it scrolls up under the navbar, so follow it until then. Its place comes from
-// the scroll position, because its own box is still a frame behind while a scroll event is handled.
-function placeProgressBar() {
-  const heroBottom = aboutHero ? Math.round(aboutHero.offsetHeight - getCurrentScrollPosition()) : 0;
-  progressBar.style.top = `${Math.max(navbarHeight, heroBottom)}px`;
 }
 
 function getDistanceToScroll() {

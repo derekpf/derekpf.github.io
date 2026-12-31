@@ -1,3 +1,12 @@
+// The about page's band goes up like a curtain as soon as the page scrolls, and comes down again at its
+// top (see _navbar.scss).
+const aboutBand = document.getElementById("about-hero");
+if (aboutBand) {
+  const drawBand = () => aboutBand.classList.toggle("is-raised", window.scrollY > 0); // (negative while pulled past the top)
+  window.addEventListener("scroll", drawBand, { passive: true });
+  drawBand();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const navToggles = Array.from(document.querySelectorAll("[data-nav-toggle]"));
 
