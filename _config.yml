@@ -100,7 +100,7 @@ posts_in_search: true
 bib_search: true
 
 # Dimensions
-max_width: 930px
+max_width: 880px # of every page and the header, with 15px of it left clear on either side
 
 # -----------------------------------------------------------------------------
 # Open Graph & Schema.org

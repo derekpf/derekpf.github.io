@@ -18,8 +18,8 @@ hero_skills: # tags scattered in the header under the section links
   - C++
   - contact modeling
   - trajectory optimization
-heading: Hi there! I'm [first_name]. # [first_name] is filled in from _config.yml; leave this line out to show the site title
-subtitle: <strong>Robot Learning Engineer • Dexmate</strong><br>M.S. in Mechanical Engineering • CMU
+heading: Hi there, I'm [first_name]! # [first_name] is filled in from _config.yml; leave this line out to show the site title
+subtitle: <strong style="font-weight:500">Robot Learning Engineer • Dexmate</strong><br>***M.S. in Mechanical Engineering • CMU***
 
 profile:
   align: right
