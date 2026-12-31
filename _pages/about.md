@@ -5,18 +5,18 @@ permalink: /
 leap_hand_cube: true
 hero_skills: # tags scattered in the header under the section links
   - robotics
-  - manipulation
-  - controls
-  - JAX
+  - behavior cloning
   - reinforcement learning
   - PyTorch
-  - Python
-  - C++
-  - behavior cloning
-  - locomotion
-  - contact modeling
+  - manipulation
+  - controls
   - CUDA
+  - JAX
+  - Python
+  - locomotion
   - motion planning
+  - C++
+  - contact modeling
   - trajectory optimization
 heading: Hi there, I'm [first_name]! # [first_name] is filled in from _config.yml; leave this line out to show the site title
 subtitle: <strong style="font-weight:500">Robot Learning Engineer • Dexmate</strong><br>***M.S. in Mechanical Engineering • CMU***
