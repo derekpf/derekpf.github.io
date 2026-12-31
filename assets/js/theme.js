@@ -1,4 +1,5 @@
-// Has to be in the head tag, otherwise a flicker effect will occur.
+// The theme itself is already set by the script in the head (see head.liquid, which also has
+// determineThemeSetting and determineComputedTheme), otherwise a flicker effect would occur.
 
 // Toggle through light, dark, and system theme settings.
 let toggleThemeSetting = () => {
@@ -21,17 +22,11 @@ let setThemeSetting = (themeSetting) => {
   applyTheme();
 };
 
-// Set once the theme has been applied on page load; only later changes animate the colours.
-let themeApplied = false;
-
-// Apply the computed dark or light theme to the website.
+// Apply the computed dark or light theme to the website, when it changes.
 let applyTheme = () => {
   let theme = determineComputedTheme();
 
-  // On page load there is no previous colour to animate from, and the `transition` class it
-  // adds would override the page fade-in (see head.liquid) for its duration.
-  if (themeApplied) transTheme();
-  themeApplied = true;
+  transTheme();
   setHighlight(theme);
   setGiscusTheme(theme);
   setSearchTheme(theme);
@@ -266,36 +261,11 @@ let transTheme = () => {
   }, THEME_TRANSITION_CLEANUP_MS);
 };
 
-// Determine the expected state of the theme toggle, which can be "dark", "light", or
-// "system". Default is "system".
-let determineThemeSetting = () => {
-  let themeSetting = localStorage.getItem("theme");
-  if (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") {
-    themeSetting = "system";
-  }
-  return themeSetting;
-};
-
-// Determine the computed theme, which can be "dark" or "light". If the theme setting is
-// "system", the computed theme is determined based on the user's system preference.
-let determineComputedTheme = () => {
-  let themeSetting = determineThemeSetting();
-  if (themeSetting == "system") {
-    const userPref = window.matchMedia;
-    if (userPref && userPref("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    } else {
-      return "light";
-    }
-  } else {
-    return themeSetting;
-  }
-};
-
 let initTheme = () => {
-  let themeSetting = determineThemeSetting();
-
-  setThemeSetting(themeSetting);
+  // The page already has its theme, and what is in it takes that on as it loads. So there is nothing to
+  // apply but the colours of code. (To animate the change would also get in the way of the page's fade.)
+  localStorage.setItem("theme", determineThemeSetting());
+  setHighlight(determineComputedTheme());
 
   // Add event listener to the theme toggle button.
   document.addEventListener("DOMContentLoaded", function () {
@@ -341,3 +311,5 @@ let updateCalendarUrl = () => {
     iframe.src = getCalendarUrl(iframe.dataset.calendarId, iframe.dataset.timezone || "UTC");
   }
 };
+
+initTheme();
